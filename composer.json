@@ -1,0 +1,15 @@
+{
+    "name": "monapp/tasks-manager",
+    "description": "Application de gestion de taches avec MySQL",
+    "type": "project",
+    "require": {
+        "php": "^8.0",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}
