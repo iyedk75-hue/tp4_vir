@@ -22,7 +22,7 @@ $serverTime = (new DateTimeImmutable())->format('Y-m-d H:i:s');
         <h1><?= htmlspecialchars($title, ENT_QUOTES, 'UTF-8') ?></h1>
         <p class="message"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
         <p class="meta">
-            PHP <?= htmlspecialchars($phpVersion, ENT_QUOTES, 'UTF-8') ?> ·
+            PHP <?= htmlspecialchars($phpVersion, ENT_QUOTES, 'UTF-8') ?> |
             <?= htmlspecialchars($serverTime, ENT_QUOTES, 'UTF-8') ?>
         </p>
         <a class="link" href="<?= htmlspecialchars($repoUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">
