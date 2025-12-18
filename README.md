@@ -63,6 +63,7 @@ my-php-app/
 |   `-- init.sql
 |-- composer.json
 |-- Dockerfile
+|-- docker-entrypoint.sh
 |-- .dockerignore
 |-- .env
 |-- docker-compose.yml
@@ -585,7 +586,7 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 WORKDIR /var/www/html
 
 # Copier les fichiers composer
-COPY composer.json composer.lock* ./
+COPY composer.json ./
 
 # Installer les dependances PHP
 RUN composer install --no-dev --optimize-autoloader --no-scripts
@@ -599,6 +600,15 @@ RUN sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available
 # Activer mod_rewrite pour les URL propres
 RUN a2enmod rewrite
 
+# Autoriser .htaccess (rewrite)
+RUN printf '%s\n' \
+  '<Directory /var/www/html/public>' \
+  '  AllowOverride All' \
+  '  Require all granted' \
+  '</Directory>' \
+  > /etc/apache2/conf-available/allowoverride.conf \
+  && a2enconf allowoverride
+
 # Donner les permissions appropriees
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
@@ -606,8 +616,12 @@ RUN chown -R www-data:www-data /var/www/html \
 # Exposer le port 80
 EXPOSE 80
 
+# Entrypoint pour supporter PORT dynamique (Render)
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
 # Demarrer Apache
-CMD ["apache2-foreground"]
+ENTRYPOINT ["docker-entrypoint.sh"]
 ```
 
 ## Fichier 10: `.dockerignore`
@@ -716,8 +730,6 @@ services:
     env: docker
     dockerfilePath: ./Dockerfile
     envVars:
-      - key: PORT
-        value: 80
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -786,9 +798,6 @@ docker-compose down -v
 ### 3. Initialiser Git
 
 ```bash
-# Creer un fichier composer.lock vide si necessaire
-touch composer.lock
-
 # Initialiser le depot
 git init
 
